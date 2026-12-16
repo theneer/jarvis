@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Jarvis — Sees. Speaks. Acts.</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #08111f;
+        --panel: #0f1d31;
+        --panel-2: #14263f;
+        --ink: #f4ead9;
+        --muted: #a9c4d6;
+        --cyan: #4ddbff;
+        --amber: #ffc24d;
+        --mint: #40ffa8;
+        --display: "DejaVu Serif", Georgia, serif;
+        --sans: "Liberation Sans", Arial, sans-serif;
+        --mono: "DejaVu Sans Mono", "Liberation Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: var(--sans);
+        color: var(--ink);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      .bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background-color: var(--ground);
+        overflow: hidden;
+      }
+      .bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(77, 219, 255, 0.055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(77, 219, 255, 0.055) 1px, transparent 1px);
+        background-size: 80px 80px;
+      }
+      .bg-glow-a {
+        position: absolute;
+        width: 1200px;
+        height: 1200px;
+        right: -300px;
+        top: -340px;
+        background: radial-gradient(circle, rgba(77, 219, 255, 0.18), rgba(77, 219, 255, 0) 66%);
+        border-radius: 50%;
+      }
+      .bg-glow-b {
+        position: absolute;
+        width: 900px;
+        height: 900px;
+        left: -260px;
+        bottom: -280px;
+        background: radial-gradient(circle, rgba(255, 194, 77, 0.12), rgba(255, 194, 77, 0) 68%);
+        border-radius: 50%;
+      }
+      .bg-scan {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(244, 234, 217, 0.022) 0px,
+          rgba(244, 234, 217, 0.022) 1px,
+          transparent 1px,
+          transparent 5px
+        );
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 10;
+      }
+      .top-bar {
+        position: absolute;
+        left: 86px;
+        right: 86px;
+        top: 44px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 22px;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      .top-bar .dot {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--cyan);
+        margin-right: 14px;
+        vertical-align: 1px;
+      }
+      .ghost-word {
+        position: absolute;
+        font-family: var(--display);
+        font-weight: 700;
+        line-height: 0.85;
+        pointer-events: none;
+      }
+      .mono-label {
+        font-family: var(--mono);
+        font-size: 22px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .panel {
+        background: var(--panel);
+        border: 2px solid rgba(77, 219, 255, 0.34);
+        border-radius: 26px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
+      }
+      .orb {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(circle at 38% 32%, #d6f8ff 0%, #6fe4ff 25%, #1c9dc4 58%, #0c3b52 100%);
+        box-shadow:
+          0 0 0 18px rgba(77, 219, 255, 0.12),
+          0 0 80px rgba(77, 219, 255, 0.58),
+          inset -24px -28px 48px rgba(4, 25, 39, 0.55);
+      }
+      .orb-ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 3px solid rgba(77, 219, 255, 0.55);
+      }
+      img { display: block; }
+
+      /* ---------- Scene 1 ---------- */
+      #s1 { z-index: 11; }
+      #s1-ghost {
+        right: -26px;
+        bottom: -150px;
+        font-size: 560px;
+        color: rgba(244, 234, 217, 0.045);
+      }
+      #s1-term {
+        position: absolute;
+        left: 100px;
+        top: 210px;
+        width: 1180px;
+        height: 560px;
+        padding: 0;
+        overflow: hidden;
+      }
+      .term-head {
+        height: 66px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 30px;
+        border-bottom: 2px solid rgba(77, 219, 255, 0.20);
+        font-family: var(--mono);
+        font-size: 20px;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+      .term-dot { width: 16px; height: 16px; border-radius: 50%; }
+      .term-dot.red { background: #ff7a7f; }
+      .term-dot.amber { background: var(--amber); }
+      .term-dot.mint { background: var(--mint); }
+      .term-name { margin-left: 14px; }
+      #s1-body { padding: 78px 70px; }
+      .prompt-line {
+        font-family: var(--mono);
+        font-size: 34px;
+        color: var(--cyan);
+        margin-bottom: 26px;
+      }
+      #s1-type {
+        font-family: var(--mono);
+        font-size: 132px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+        color: var(--ink);
+        white-space: pre;
+      }
+      #s1-cursor {
+        display: inline-block;
+        width: 64px;
+        height: 122px;
+        background: var(--cyan);
+        vertical-align: -14px;
+        margin-left: 10px;
+      }
+      #s1-orb {
+        right: 300px;
+        top: 520px;
+        width: 300px;
+        height: 300px;
+        z-index: 4;
+      }
+      #s1-orb-ring-a {
+        right: 240px;
+        top: 460px;
+        width: 420px;
+        height: 420px;
+        z-index: 3;
+      }
+      #s1-orb-ring-b {
+        right: 192px;
+        top: 412px;
+        width: 516px;
+        height: 516px;
+        border-color: rgba(77, 219, 255, 0.22);
+        z-index: 2;
+      }
+      #orb-breath {
+        position: absolute;
+        right: 260px;
+        top: 480px;
+        width: 380px;
+        height: 380px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(77, 219, 255, 0.44), rgba(77, 219, 255, 0) 68%);
+        z-index: 1;
+        opacity: 0.55;
+      }
+      #s1-cat {
+        position: absolute;
+        right: 92px;
+        bottom: -38px;
+        width: 410px;
+        height: 410px;
+        z-index: 6;
+        filter: drop-shadow(0 26px 42px rgba(0, 0, 0, 0.52));
+      }
+      #cat-halo {
+        position: absolute;
+        right: 58px;
+        bottom: -70px;
+        width: 480px;
+        height: 480px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 194, 77, 0.20), rgba(255, 194, 77, 0) 68%);
+        z-index: 5;
+      }
+      #s1-bottom-label {
+        position: absolute;
+        left: 104px;
+        bottom: 118px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-family: var(--mono);
+        font-size: 24px;
+        letter-spacing: 0.13em;
+        color: var(--muted);
+      }
+      #s1-bottom-label .pill {
+        padding: 10px 18px;
+        border-radius: 999px;
+        border: 2px solid rgba(64, 255, 168, 0.55);
+        color: var(--mint);
+        background: rgba(64, 255, 168, 0.08);
+      }
+      .bars {
+        position: absolute;
+        left: 104px;
+        bottom: 210px;
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        height: 150px;
+      }
+      .bar {
+        width: 12px;
+        border-radius: 6px 6px 2px 2px;
+        background: var(--cyan);
+        transform-origin: bottom;
+      }
+      #s1-readout {
+        position: absolute;
+        right: 100px;
+        top: 190px;
+        text-align: right;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 1.7;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      #s1-readout strong { color: var(--amber); font-weight: 400; }
+
+      /* ---------- Scene 2 ---------- */
+      #s2 { z-index: 12; }
+      #s2-ghost {
+        left: -30px;
+        top: 80px;
+        font-size: 440px;
+        color: rgba(244, 234, 217, 0.04);
+      }
+      #s2-label {
+        position: absolute;
+        left: 100px;
+        top: 168px;
+        font-family: var(--mono);
+        font-size: 24px;
+        letter-spacing: 0.14em;
+        color: var(--cyan);
+      }
+      .verb {
+        position: absolute;
+        left: 96px;
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 146px;
+        line-height: 0.98;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+      }
+      #s2-sees { top: 238px; }
+      #s2-speaks { top: 382px; color: var(--cyan); }
+      #s2-acts { top: 526px; color: var(--amber); }
+      #s2-sub {
+        position: absolute;
+        left: 104px;
+        top: 728px;
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 44px;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      #s2-subline {
+        position: absolute;
+        left: 104px;
+        top: 794px;
+        font-family: var(--mono);
+        font-size: 23px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      #s2-shot-wrap {
+        position: absolute;
+        right: 88px;
+        top: 190px;
+        width: 900px;
+        height: 550px;
+        padding: 18px;
+        border-radius: 28px;
+        background: #0b1728;
+        border: 2px solid rgba(77, 219, 255, 0.38);
+        box-shadow: 0 36px 90px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+      }
+      #s2-shot {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        border-radius: 16px;
+      }
+      #s2-shot-tag {
+        position: absolute;
+        right: 40px;
+        top: 152px;
+        padding: 10px 18px;
+        background: var(--panel);
+        border: 2px solid rgba(255, 194, 77, 0.6);
+        border-radius: 999px;
+        font-family: var(--mono);
+        font-size: 20px;
+        letter-spacing: 0.12em;
+        color: var(--amber);
+      }
+      #s2-bracket {
+        position: absolute;
+        left: 1268px;
+        top: 390px;
+        width: 340px;
+        height: 245px;
+        border: 4px solid var(--cyan);
+        border-radius: 18px;
+        box-shadow: 0 0 40px rgba(77, 219, 255, 0.42), inset 0 0 30px rgba(77, 219, 255, 0.16);
+      }
+      #s2-bracket .tag {
+        position: absolute;
+        left: 14px;
+        top: -46px;
+        background: var(--cyan);
+        color: #041521;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+      #s2-callout {
+        position: absolute;
+        right: 104px;
+        bottom: 112px;
+        font-family: var(--mono);
+        font-size: 22px;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+      }
+
+      /* ---------- Scene 3 ---------- */
+      #s3 { z-index: 13; }
+      #s3-ghost {
+        right: -40px;
+        top: -120px;
+        font-size: 420px;
+        color: rgba(255, 194, 77, 0.045);
+      }
+      #s3-title {
+        position: absolute;
+        left: 96px;
+        top: 150px;
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 104px;
+        letter-spacing: -0.045em;
+        line-height: 1;
+        color: var(--ink);
+      }
+      #s3-sub {
+        position: absolute;
+        left: 104px;
+        top: 278px;
+        max-width: 1500px;
+        font-family: var(--sans);
+        font-size: 38px;
+        line-height: 1.3;
+        color: var(--muted);
+      }
+      #s3-tilt {
+        position: absolute;
+        left: 110px;
+        top: 382px;
+        width: 1210px;
+        height: 624px;
+        transform: rotate(-1.1deg);
+        transform-origin: center;
+      }
+      #s3-frame {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 3px solid rgba(77, 219, 255, 0.48);
+        background: #0b1728;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+      }
+      #s3-shot {
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+      }
+      .field-box {
+        position: absolute;
+        border: 4px solid var(--cyan);
+        border-radius: 10px;
+        background: rgba(77, 219, 255, 0.12);
+        box-shadow: 0 0 26px rgba(77, 219, 255, 0.42);
+        opacity: 0;
+      }
+      #s3-f-name { left: 7.1%; top: 39.2%; width: 62.4%; height: 6.4%; }
+      #s3-f-email { left: 9.5%; top: 49.9%; width: 29.0%; height: 5.1%; }
+      #s3-f-phone { left: 39.5%; top: 49.9%; width: 29.2%; height: 5.1%; }
+      #s3-f-city { left: 9.5%; top: 59.8%; width: 29.0%; height: 5.1%; }
+      #s3-f-company { left: 39.5%; top: 59.8%; width: 29.2%; height: 5.1%; }
+      #s3-bubble {
+        position: absolute;
+        left: 500px;
+        top: 850px;
+        width: 760px;
+        padding: 26px 32px;
+        border-radius: 22px 22px 22px 8px;
+        background: #0b1728;
+        border: 3px solid rgba(77, 219, 255, 0.64);
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.46);
+        font-family: var(--sans);
+        font-size: 32px;
+        line-height: 1.3;
+        color: var(--ink);
+      }
+      #s3-bubble .speaker {
+        display: block;
+        font-family: var(--mono);
+        font-size: 19px;
+        letter-spacing: 0.14em;
+        color: var(--cyan);
+        margin-bottom: 8px;
+      }
+      #s3-fixture-tag {
+        position: absolute;
+        right: 94px;
+        top: 190px;
+        padding: 10px 18px;
+        border: 2px solid rgba(64, 255, 168, 0.5);
+        border-radius: 999px;
+        background: rgba(64, 255, 168, 0.08);
+        font-family: var(--mono);
+        font-size: 19px;
+        letter-spacing: 0.11em;
+        color: var(--mint);
+      }
+      #s3-counter {
+        position: absolute;
+        right: 100px;
+        bottom: 170px;
+        font-family: var(--mono);
+        font-size: 23px;
+        line-height: 1.7;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      #s3-counter b { color: var(--amber); font-weight: 400; }
+
+      /* ---------- Scene 4 ---------- */
+      #s4 { z-index: 14; }
+      #s4-ghost {
+        right: -30px;
+        bottom: -140px;
+        font-size: 390px;
+        color: rgba(244, 234, 217, 0.04);
+      }
+      #s4-title {
+        position: absolute;
+        left: 96px;
+        top: 140px;
+        max-width: 1580px;
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 88px;
+        line-height: 1.06;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+      }
+      #s4-cmd {
+        position: absolute;
+        left: 100px;
+        top: 296px;
+        width: 1680px;
+        height: 94px;
+        padding: 0 30px;
+        display: flex;
+        align-items: center;
+        border-radius: 18px;
+        border: 2px solid rgba(77, 219, 255, 0.4);
+        background: rgba(15, 29, 49, 0.94);
+        font-family: var(--mono);
+        font-size: 38px;
+        color: var(--ink);
+        white-space: pre;
+        overflow: hidden;
+      }
+      #s4-cmd .prompt { color: var(--cyan); margin-right: 18px; }
+      #s4-cmd .type-char { opacity: 0; }
+      .win {
+        position: absolute;
+        top: 452px;
+        width: 860px;
+        height: 486px;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 3px solid rgba(77, 219, 255, 0.42);
+        background: #0b1728;
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.5);
+      }
+      #s4-term { left: 92px; z-index: 3; }
+      #s4-firefox { left: 968px; z-index: 2; }
+      .win-bar {
+        height: 50px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 20px;
+        border-bottom: 2px solid rgba(77, 219, 255, 0.2);
+        background: #10233a;
+        font-family: var(--mono);
+        font-size: 18px;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+      .win-bar .wd { display: block; flex: 0 0 13px; width: 13px; height: 13px; border-radius: 50%; background: var(--cyan); }
+      .win-bar .wd.b { background: var(--amber); }
+      .win-bar .wd.c { background: var(--mint); }
+      .win-bar .win-title { margin-left: 8px; }
+      .term-content {
+        padding: 26px 28px;
+        font-family: var(--mono);
+        font-size: 24px;
+        line-height: 1.65;
+        color: var(--ink);
+      }
+      .term-content .cyan { color: var(--cyan); }
+      .term-content .mint { color: var(--mint); }
+      .term-content .amber { color: var(--amber); }
+      .term-content .muted { color: var(--muted); }
+      .firefox-content {
+        width: 100%;
+        height: 436px;
+        object-fit: cover;
+        object-position: 50% 44%;
+      }
+      #s4-side-tag {
+        position: absolute;
+        left: 50%;
+        top: 676px;
+        transform: translateX(-50%);
+        z-index: 5;
+        padding: 12px 24px;
+        border-radius: 999px;
+        background: var(--amber);
+        color: #241503;
+        font-family: var(--mono);
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+      }
+      #s4-tools {
+        position: absolute;
+        left: 100px;
+        top: 396px;
+        font-family: var(--mono);
+        font-size: 21px;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+
+      /* ---------- Scene 5 ---------- */
+      #s5 { z-index: 15; }
+      #s5-ghost {
+        left: -40px;
+        bottom: -150px;
+        font-size: 390px;
+        color: rgba(77, 219, 255, 0.045);
+      }
+      #s5-label {
+        position: absolute;
+        left: 100px;
+        top: 166px;
+        font-family: var(--mono);
+        font-size: 24px;
+        letter-spacing: 0.14em;
+        color: var(--cyan);
+      }
+      #s5-title {
+        position: absolute;
+        left: 96px;
+        top: 234px;
+        width: 840px;
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 106px;
+        line-height: 1.03;
+        letter-spacing: -0.045em;
+        color: var(--ink);
+      }
+      #s5-sub {
+        position: absolute;
+        left: 104px;
+        top: 490px;
+        font-family: var(--sans);
+        font-size: 42px;
+        line-height: 1.3;
+        color: var(--muted);
+      }
+      #s5-step {
+        position: absolute;
+        left: 104px;
+        top: 594px;
+        width: 420px;
+        height: 112px;
+        border-radius: 18px;
+        border: 2px solid rgba(255, 194, 77, 0.55);
+        background: rgba(255, 194, 77, 0.08);
+        overflow: hidden;
+      }
+      #s5-step-1, #s5-step-2 {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 42px;
+        letter-spacing: 0.1em;
+        color: var(--amber);
+      }
+      #s5-step-2 { opacity: 0; }
+      #s5-log {
+        position: absolute;
+        left: 104px;
+        top: 766px;
+        width: 800px;
+        padding: 26px 30px;
+        border-left: 4px solid var(--cyan);
+        background: rgba(15, 29, 49, 0.7);
+        border-radius: 0 16px 16px 0;
+        font-family: var(--mono);
+        font-size: 24px;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+      #s5-log b { color: var(--cyan); font-weight: 400; }
+      #s5-stage {
+        position: absolute;
+        right: 84px;
+        top: 132px;
+        width: 830px;
+        height: 830px;
+      }
+      #s5-ring {
+        position: absolute;
+        inset: 0;
+        width: 830px;
+        height: 830px;
+      }
+      #s5-ring svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      #s5-preview-wrap {
+        position: absolute;
+        left: 235px;
+        top: 280px;
+        width: 360px;
+        height: 270px;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 3px solid rgba(77, 219, 255, 0.6);
+        background: #0b1728;
+        box-shadow: 0 0 44px rgba(77, 219, 255, 0.25);
+      }
+      #s5-preview-a, #s5-preview-b {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      #s5-preview-b { opacity: 0; }
+      #s5-scan {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 4px;
+        background: var(--cyan);
+        box-shadow: 0 0 20px rgba(77, 219, 255, 0.9);
+      }
+      .loop-node {
+        position: absolute;
+        width: 174px;
+        height: 174px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 4px;
+        background: #0b1728;
+        border: 3px solid var(--cyan);
+        box-shadow: 0 0 38px rgba(77, 219, 255, 0.26);
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: 0.06em;
+        color: var(--ink);
+        opacity: 0;
+      }
+      .loop-node span {
+        font-size: 17px;
+        font-weight: 400;
+        color: var(--cyan);
+        letter-spacing: 0.14em;
+      }
+      #node-act { left: 0; top: 328px; }
+      #node-look { right: 0; top: 328px; border-color: var(--amber); box-shadow: 0 0 38px rgba(255, 194, 77, 0.28); }
+      #node-look span { color: var(--amber); }
+      #node-check { left: 328px; bottom: 0; border-color: var(--mint); box-shadow: 0 0 38px rgba(64, 255, 168, 0.28); }
+      #node-check span { color: var(--mint); }
+      #s5-hud-note {
+        position: absolute;
+        right: 104px;
+        bottom: 38px;
+        font-family: var(--mono);
+        font-size: 22px;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+
+      /* ---------- Scene 6 ---------- */
+      #s6 { z-index: 16; }
+      #s6-ghost {
+        left: 50%;
+        top: 130px;
+        transform: translateX(-50%);
+        font-size: 650px;
+        letter-spacing: 0.02em;
+        color: rgba(244, 234, 217, 0.035);
+        white-space: nowrap;
+      }
+      #outro-halo {
+        position: absolute;
+        left: 90px;
+        top: 210px;
+        width: 560px;
+        height: 560px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(77, 219, 255, 0.34), rgba(77, 219, 255, 0) 68%);
+        opacity: 0.6;
+      }
+      #s6-orb {
+        position: absolute;
+        left: 196px;
+        top: 446px;
+        width: 180px;
+        height: 180px;
+        z-index: 3;
+      }
+      #s6-cat {
+        position: absolute;
+        left: 120px;
+        top: 232px;
+        width: 520px;
+        height: 520px;
+        z-index: 4;
+        filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.55));
+      }
+      #s6-name {
+        position: absolute;
+        left: 690px;
+        top: 270px;
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 236px;
+        line-height: 0.9;
+        letter-spacing: -0.05em;
+        color: var(--ink);
+      }
+      #s6-line {
+        position: absolute;
+        left: 706px;
+        top: 556px;
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 62px;
+        letter-spacing: -0.02em;
+        color: var(--cyan);
+      }
+      #s6-wake {
+        position: absolute;
+        left: 710px;
+        top: 672px;
+        font-family: var(--mono);
+        font-size: 34px;
+        letter-spacing: 0.12em;
+        color: var(--amber);
+      }
+      #s6-foot {
+        position: absolute;
+        left: 710px;
+        top: 764px;
+        font-family: var(--mono);
+        font-size: 22px;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+      }
+      #s6-rule {
+        position: absolute;
+        left: 710px;
+        top: 630px;
+        width: 760px;
+        height: 3px;
+        background: rgba(77, 219, 255, 0.35);
+        transform-origin: left center;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="jarvis-brag"
+      data-start="0"
+      data-duration="23"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Persistent background layer -->
+      <div id="bg-layer" class="bg clip" data-start="0" data-duration="23" data-track-index="0">
+        <div class="bg-grid"></div>
+        <div class="bg-glow-a" id="bg-glow-a"></div>
+        <div class="bg-glow-b" id="bg-glow-b"></div>
+        <div class="bg-scan"></div>
+      </div>
+
+      <!-- SCENE 1: Hey Jarvis -->
+      <section id="s1" class="clip scene" data-start="0" data-duration="3.3" data-track-index="1">
+        <div class="top-bar">
+          <div><span class="dot"></span>JARVIS // DESKTOP BUDDY</div>
+          <div>LINUX • X11 • ALWAYS LISTENING</div>
+        </div>
+        <div id="s1-term" class="panel">
+          <div class="term-head">
+            <span class="term-dot red"></span>
+            <span class="term-dot amber"></span>
+            <span class="term-dot mint"></span>
+            <span class="term-name">jarvis@desktop ~ wake-word</span>
+          </div>
+          <div id="s1-body">
+            <div class="prompt-line">jarvis@desktop ~ $</div>
+            <div id="s1-type"><span class="type-char">h</span><span class="type-char">e</span><span class="type-char">y</span><span class="type-char"> </span><span class="type-char">j</span><span class="type-char">a</span><span class="type-char">r</span><span class="type-char">v</span><span class="type-char">i</span><span class="type-char">s</span><span id="s1-cursor"></span></div>
+          </div>
+        </div>
+        <div id="s1-bottom-label">
+          <span class="pill">● LISTENING</span>
+          <span>HEY JARVIS — NO CLOUD WAKE WORD</span>
+        </div>
+        <div class="bars" id="s1-bars">
+          <div class="bar" style="height: 42px"></div>
+          <div class="bar" style="height: 78px"></div>
+          <div class="bar" style="height: 56px"></div>
+          <div class="bar" style="height: 112px"></div>
+          <div class="bar" style="height: 68px"></div>
+          <div class="bar" style="height: 134px"></div>
+          <div class="bar" style="height: 90px"></div>
+          <div class="bar" style="height: 54px"></div>
+          <div class="bar" style="height: 102px"></div>
+          <div class="bar" style="height: 74px"></div>
+          <div class="bar" style="height: 44px"></div>
+          <div class="bar" style="height: 88px"></div>
+        </div>
+        <div id="s1-readout">
+          <div>WAKE WORD</div>
+          <div><strong>HEY JARVIS</strong></div>
+          <div>LOCAL MODEL // 80 MS</div>
+          <div>NO CLOUD // NO KEY</div>
+        </div>
+        <div id="orb-breath"></div>
+        <div id="s1-orb-ring-b" class="orb-ring"></div>
+        <div id="s1-orb-ring-a" class="orb-ring"></div>
+        <div id="s1-orb" class="orb"></div>
+        <div id="cat-halo"></div>
+        <img id="s1-cat" src="assets/images/jarvis-cat.png" alt="Jarvis cat mascot" />
+      </section>
+
+      <!-- SCENE 2: Sees. Speaks. Acts. -->
+      <section id="s2" class="clip scene" data-start="3.3" data-duration="4.0" data-track-index="2">
+        <div class="top-bar">
+          <div><span class="dot"></span>01 // THE BUDDY</div>
+          <div>SEES THE SCREEN // ANSWERS OUT LOUD</div>
+        </div>
+        <div id="s2-label">HOLD A HOTKEY // TALK</div>
+        <div id="s2-sees" class="verb">SEES.</div>
+        <div id="s2-speaks" class="verb">SPEAKS.</div>
+        <div id="s2-acts" class="verb">ACTS.</div>
+        <div id="s2-sub">Hold a hotkey. Talk.</div>
+        <div id="s2-subline">SEES THE SCREEN // ANSWERS OUT LOUD</div>
+        <div id="s2-shot-wrap">
+          <img id="s2-shot" src="assets/images/jarvis-online.png" alt="Jarvis live desktop overlay" />
+        </div>
+        <div id="s2-shot-tag">REAL QA CAPTURE</div>
+        <div id="s2-bracket"><span class="tag">ON SCREEN</span></div>
+        <div id="s2-callout">CAT OVERLAY // SPEECH BUBBLE // X11</div>
+      </section>
+
+      <!-- SCENE 3: Autofill -->
+      <section id="s3" class="clip scene" data-start="7.3" data-duration="4.9" data-track-index="3">
+        <div class="top-bar">
+          <div><span class="dot"></span>02 // AUTOFILL</div>
+          <div>READS THE VISIBLE FORM</div>
+        </div>
+        <div id="s3-title">Autofill this form.</div>
+        <div id="s3-sub">Reads the visible form. Fills every field it can match.</div>
+        <div id="s3-fixture-tag">DEMO FIXTURE DATA</div>
+        <div id="s3-tilt">
+          <div id="s3-frame">
+            <img id="s3-shot" src="assets/images/autofill-demo.png" alt="Jarvis autofilling the demo form" />
+            <div id="s3-f-name" class="field-box"></div>
+            <div id="s3-f-email" class="field-box"></div>
+            <div id="s3-f-phone" class="field-box"></div>
+            <div id="s3-f-city" class="field-box"></div>
+            <div id="s3-f-company" class="field-box"></div>
+          </div>
+        </div>
+        <div id="s3-bubble">
+          <span class="speaker">JARVIS SAYS</span>
+          Filled in your name, email, phone, city, and company.
+        </div>
+        <div id="s3-counter">
+          <div>PROFILE → FIELDS</div>
+          <div><b>5 / 5 CAPTURED</b></div>
+          <div>NOTHING INVENTED</div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: Operates the machine -->
+      <section id="s4" class="clip scene" data-start="12.2" data-duration="3.6" data-track-index="4">
+        <div class="top-bar">
+          <div><span class="dot"></span>03 // REAL ACTIONS</div>
+          <div>CLICKS • TYPING • WINDOWS</div>
+        </div>
+        <div id="s4-title">It can actually operate the machine.</div>
+        <div id="s4-cmd"><span class="prompt">$</span><span id="s4-type"><span class="type-char">O</span><span class="type-char">p</span><span class="type-char">e</span><span class="type-char">n</span><span class="type-char"> </span><span class="type-char">F</span><span class="type-char">i</span><span class="type-char">r</span><span class="type-char">e</span><span class="type-char">f</span><span class="type-char">o</span><span class="type-char">x</span><span class="type-char"> </span><span class="type-char">a</span><span class="type-char">n</span><span class="type-char">d</span><span class="type-char"> </span><span class="type-char">k</span><span class="type-char">e</span><span class="type-char">e</span><span class="type-char">p</span><span class="type-char"> </span><span class="type-char">t</span><span class="type-char">h</span><span class="type-char">e</span><span class="type-char"> </span><span class="type-char">t</span><span class="type-char">e</span><span class="type-char">r</span><span class="type-char">m</span><span class="type-char">i</span><span class="type-char">n</span><span class="type-char">a</span><span class="type-char">l</span><span class="type-char"> </span><span class="type-char">v</span><span class="type-char">i</span><span class="type-char">s</span><span class="type-char">i</span><span class="type-char">b</span><span class="type-char">l</span><span class="type-char">e</span></span></div>
+        <div id="s4-tools">REAL X11 POINTER // REAL KEYSTROKES // REAL WINDOWS</div>
+        <div id="s4-term" class="win">
+          <div class="win-bar">
+            <span class="wd"></span><span class="wd b"></span><span class="wd c"></span>
+            <span class="win-title" data-layout-allow-overlap data-layout-allow-occlusion>TERMINAL</span>
+          </div>
+          <div class="term-content">
+            <div><span class="cyan">jarvis@desktop ~ $</span> firefox &amp;</div>
+            <div class="mint">[1] 4821</div>
+            <div class="muted">background launch // focus stays put</div>
+            <div class="amber">window arrange: side_by_side</div>
+            <div class="muted">terminal left // firefox right</div>
+            <div><span class="cyan">jarvis@desktop ~ $</span></div>
+          </div>
+        </div>
+        <div id="s4-firefox" class="win">
+          <div class="win-bar">
+            <span class="wd"></span><span class="wd b"></span><span class="wd c"></span>
+            <span class="win-title" data-layout-allow-overlap data-layout-allow-occlusion>FIREFOX</span>
+          </div>
+          <img class="firefox-content" src="assets/images/jarvis-online.png" alt="Firefox window with the Jarvis demo" />
+        </div>
+        <div id="s4-side-tag">SIDE BY SIDE</div>
+      </section>
+
+      <!-- SCENE 5: Act. Look. Check. -->
+      <section id="s5" class="clip scene" data-start="15.8" data-duration="4.4" data-track-index="5">
+        <div class="top-bar">
+          <div><span class="dot"></span>04 // AGENT LOOP</div>
+          <div>ACT → FRESH SCREENSHOT → CHECK</div>
+        </div>
+        <div id="s5-label">04 // IT CHECKS ITS OWN WORK</div>
+        <div id="s5-title">Fresh screenshot. Every step.</div>
+        <div id="s5-sub">Up to 5 steps per request.</div>
+        <div id="s5-step">
+          <div id="s5-step-1">STEP 01 / 05</div>
+          <div id="s5-step-2">STEP 02 / 05</div>
+        </div>
+        <div id="s5-log">
+          <div><b>act</b> → click, type, arrange</div>
+          <div><b>look</b> → capture the new screen</div>
+          <div><b>check</b> → verify and continue</div>
+        </div>
+        <div id="s5-stage">
+          <div id="s5-ring">
+            <svg viewBox="0 0 830 830" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="415" cy="415" r="320" stroke="rgba(77,219,255,0.22)" stroke-width="3" stroke-dasharray="10 18" />
+              <circle cx="415" cy="415" r="250" stroke="rgba(255,194,77,0.22)" stroke-width="2" />
+              <path d="M89 415 C 89 235, 235 89, 415 89" stroke="rgba(77,219,255,0.55)" stroke-width="5" stroke-linecap="round" />
+              <path d="M748 415 C 748 595, 595 742, 415 748" stroke="rgba(64,255,168,0.5)" stroke-width="5" stroke-linecap="round" />
+              <path d="M415 748 C 250 748, 115 620, 100 470" stroke="rgba(255,194,77,0.45)" stroke-width="4" stroke-dasharray="14 12" />
+            </svg>
+          </div>
+          <div id="s5-preview-wrap">
+            <img id="s5-preview-a" src="assets/images/autofill-demo.png" alt="Screenshot before the next action" />
+            <img id="s5-preview-b" src="assets/images/jarvis-online.png" alt="Fresh screenshot after the action" />
+            <div id="s5-scan"></div>
+          </div>
+          <div id="node-act" class="loop-node"><span>01</span>ACT</div>
+          <div id="node-look" class="loop-node"><span>02</span>LOOK</div>
+          <div id="node-check" class="loop-node"><span>03</span>CHECK</div>
+        </div>
+        <div id="s5-hud-note">BOUNDED // 5 STEPS // 120 SECONDS</div>
+      </section>
+
+      <!-- SCENE 6: Outro -->
+      <section id="s6" class="clip scene" data-start="20.2" data-duration="2.8" data-track-index="6">
+        <div class="top-bar">
+          <div><span class="dot"></span>JARVIS</div>
+          <div>LINUX DESKTOP BUDDY</div>
+        </div>
+        <div id="outro-halo"></div>
+        <div id="s6-orb" class="orb"></div>
+        <img id="s6-cat" src="assets/images/jarvis-cat.png" alt="Jarvis cat mascot" />
+        <div id="s6-name">JARVIS</div>
+        <div id="s6-rule"></div>
+        <div id="s6-line">Sees. Speaks. Acts.</div>
+        <div id="s6-wake">Hey Jarvis.</div>
+        <div id="s6-foot">WAKE WORD // HEY JARVIS // ALWAYS ON YOUR DESKTOP</div>
+      </section>
+
+      <!-- Audio (direct children of root) -->
+      <audio id="bg-music" data-start="0" data-duration="23" data-track-index="10" data-volume="0.30" src="assets/music/happy-beats-business-moves-vol-10-by-ende-dot-app.mp3"></audio>
+      <audio id="sfx-wake" data-start="1.62" data-duration="1.0" data-track-index="20" data-volume="0.62" src="assets/sfx/impact/impactSoft_medium_001.ogg"></audio>
+      <audio id="sfx-key-1" data-start="0.35" data-duration="0.2" data-track-index="21" data-volume="0.45" src="assets/sfx/keyboard/keypress-005.wav"></audio>
+      <audio id="sfx-key-2" data-start="0.77" data-duration="0.2" data-track-index="22" data-volume="0.45" src="assets/sfx/keyboard/keypress-011.wav"></audio>
+      <audio id="sfx-key-3" data-start="1.2" data-duration="0.2" data-track-index="23" data-volume="0.45" src="assets/sfx/keyboard/keypress-017.wav"></audio>
+      <audio id="sfx-word-1" data-start="3.58" data-duration="0.6" data-track-index="24" data-volume="0.55" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-word-2" data-start="4.32" data-duration="0.6" data-track-index="25" data-volume="0.55" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-word-3" data-start="5.06" data-duration="0.6" data-track-index="26" data-volume="0.55" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-field-1" data-start="7.96" data-duration="0.5" data-track-index="27" data-volume="0.5" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="sfx-field-2" data-start="8.22" data-duration="0.5" data-track-index="28" data-volume="0.5" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="sfx-field-3" data-start="8.48" data-duration="0.5" data-track-index="29" data-volume="0.5" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="sfx-field-4" data-start="8.74" data-duration="0.5" data-track-index="30" data-volume="0.5" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="sfx-field-5" data-start="9.0" data-duration="0.5" data-track-index="31" data-volume="0.5" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="sfx-bubble" data-start="9.58" data-duration="0.6" data-track-index="32" data-volume="0.55" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-keys-4" data-start="12.72" data-duration="0.2" data-track-index="33" data-volume="0.4" src="assets/sfx/keyboard/keypress-024.wav"></audio>
+      <audio id="sfx-keys-5" data-start="13.1" data-duration="0.2" data-track-index="34" data-volume="0.4" src="assets/sfx/keyboard/keypress-005.wav"></audio>
+      <audio id="sfx-keys-6" data-start="13.48" data-duration="0.2" data-track-index="35" data-volume="0.4" src="assets/sfx/keyboard/keypress-011.wav"></audio>
+      <audio id="sfx-snap-1" data-start="14.16" data-duration="0.5" data-track-index="36" data-volume="0.6" src="assets/sfx/impact/impactSoft_medium_001.ogg"></audio>
+      <audio id="sfx-snap-2" data-start="14.28" data-duration="0.5" data-track-index="37" data-volume="0.55" src="assets/sfx/impact/impactSoft_medium_001.ogg"></audio>
+      <audio id="sfx-loop-1" data-start="16.02" data-duration="0.5" data-track-index="38" data-volume="0.5" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-loop-2" data-start="16.55" data-duration="0.5" data-track-index="39" data-volume="0.5" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-loop-3" data-start="17.08" data-duration="0.5" data-track-index="40" data-volume="0.5" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-logo" data-start="20.24" data-duration="1.2" data-track-index="41" data-volume="0.55" src="assets/sfx/impact/impactBell_heavy_000.ogg"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const AUDIO_RMS = [0.78, 0.69, 0.52, 0.58, 0.6, 0.5, 0.63, 0.53, 0.5, 0.23, 0.07, 0.04, 0.03, 0.02, 0.01, 0.01, 0.34, 0.76, 0.58, 0.57, 0.63, 0.48, 0.59, 0.49, 0.48, 0.34, 0.09, 0.05, 0.06, 0.58, 0.57, 0.46, 0.46, 0.4, 0.11, 0.03, 0.03, 0.53, 0.31, 0.1, 0.28, 0.49, 0.42, 0.44, 0.41, 0.31, 0.12, 0.04, 0.04, 0.78, 0.55, 0.52, 0.52, 0.4, 0.17, 0.05, 0.18, 0.59, 0.6, 0.57, 0.54, 0.52, 0.51, 0.49, 0.49, 0.57, 0.54, 0.52, 0.54, 0.47, 0.48, 0.48, 0.45, 0.33, 0.31, 0.16, 0.07, 0.04, 0.04, 0.02, 0.02, 0.11, 0.82, 0.65, 0.57, 0.57, 0.53, 0.48, 0.5, 0.44, 0.35, 0.15, 0.07, 0.04, 0.51, 0.54, 0.52, 0.52, 0.58, 0.16, 0.07, 0.03, 0.27, 0.19, 0.08, 0.03, 0.6, 0.62, 0.56, 0.52, 0.47, 0.26, 0.07, 0.04, 0.54, 0.69, 0.59, 0.53, 0.48, 0.44, 0.28, 0.14, 0.38, 0.64, 0.59, 0.6, 0.61, 0.57, 0.59, 0.43, 0.24, 0.69, 0.43, 0.42, 0.41, 0.36, 0.36, 0.41, 0.4, 0.45, 0.28, 0.1, 0.05, 0.04, 0.03, 0.02, 0.02, 0.46, 0.66, 0.63, 0.59, 0.65, 0.44, 0.45, 0.43, 0.39, 0.25, 0.1, 0.06, 0.11, 0.56, 0.54, 0.52, 0.43, 0.43, 0.12, 0.04, 0.09, 0.51, 0.18, 0.08, 0.16, 0.56, 0.43, 0.39, 0.42, 0.23, 0.09, 0.04, 0.06, 0.67, 0.54, 0.52, 0.47, 0.34, 0.11, 0.03, 0.2, 0.55, 0.54, 0.53, 0.52, 0.5, 0.47, 0.47, 0.48, 0.76, 0.66, 0.56, 0.52, 0.58, 0.5, 0.24, 0.05, 0.29, 0.25, 0.08, 0.05, 0.04, 0.03, 0.02, 0.01, 0.36, 0.83, 0.62, 0.56, 0.56, 0.59, 0.59, 0.54, 0.49, 0.31, 0.12, 0.06, 0.04, 0.52, 0.47, 0.52, 0.49, 0.67, 0.18, 0.08, 0.05, 0.5, 0.62, 0.57, 0.39, 0.62, 0.57, 0.51, 0.49, 0.51, 0.39, 0.18, 0.1, 0.55, 0.69, 0.64, 0.6, 0.56, 0.48, 0.25, 0.15, 0.48, 0.63, 0.62, 0.61, 0.59, 0.53, 0.29, 0.14, 0.32, 0.71, 0.65, 0.72, 0.63, 0.54, 0.67, 0.49, 0.58, 0.49, 0.24, 0.17, 0.07, 0.07, 0.05, 0.04, 0.15, 0.74, 0.62, 0.71, 0.53, 0.55, 0.62, 0.49, 0.56, 0.43, 0.19, 0.1, 0.07, 0.18, 0.56, 0.67, 0.55, 0.61, 0.52, 0.28, 0.13, 0.21, 0.33, 0.27, 0.16, 0.41, 0.56, 0.43, 0.5, 0.46, 0.24, 0.12, 0.16, 0.29, 0.78, 0.59, 0.61, 0.53, 0.47, 0.32, 0.25, 0.24, 0.6, 0.58, 0.57, 0.56, 0.54, 0.51, 0.5, 0.47, 0.68, 0.56, 0.62, 0.62, 0.6, 0.55, 0.54, 0.43, 0.37, 0.26, 0.09, 0.07, 0.05, 0.03, 0.02, 0.02, 0.44, 0.8, 0.68, 0.67, 0.61, 0.59, 0.56, 0.46, 0.33, 0.23, 0.11, 0.08, 0.05, 0.61, 0.53, 0.58, 0.59, 0.67, 0.25, 0.09, 0.06, 0.2, 0.12, 0.06, 0.15, 0.57, 0.62, 0.6, 0.6, 0.55, 0.28, 0.29, 0.28, 0.69, 0.73, 0.67, 0.66, 0.61, 0.54, 0.3, 0.25, 0.49, 0.62, 0.67, 0.64, 0.61, 0.61, 0.56, 0.39, 0.37, 0.67, 0.7, 0.59, 0.65, 0.51, 0.47, 0.54, 0.48, 0.45, 0.17, 0.06, 0.04, 0.04, 0.03, 0.03, 0.2, 0.63, 0.76, 0.66, 0.73, 0.54, 0.56, 0.59, 0.43, 0.36, 0.16, 0.09, 0.07, 0.29, 0.75, 0.6, 0.63, 0.63, 0.41, 0.18, 0.08, 0.14, 0.39, 0.19, 0.07, 0.48, 0.55, 0.57, 0.58, 0.46, 0.16, 0.1, 0.08, 0.32, 0.79, 0.67, 0.62, 0.55, 0.29, 0.28, 0.26, 0.37, 0.59, 0.61, 0.57, 0.55, 0.55, 0.57, 0.58, 0.5, 0.74, 0.57, 0.65, 0.64, 0.59, 0.57, 0.5, 0.16, 0.33, 0.19, 0.07, 0.04, 0.05, 0.03, 0.02, 0.02, 0.6, 0.78, 0.56, 0.6, 0.59, 0.53, 0.54, 0.56, 0.45, 0.26, 0.11, 0.06, 0.08, 0.55, 0.53, 0.53, 0.54, 0.69, 0.18, 0.08, 0.05, 0.36, 0.18, 0.06, 0.14, 0.68, 0.65, 0.64, 0.62, 0.53, 0.3, 0.27, 0.21, 0.65, 0.64, 0.62, 0.66, 0.64, 0.42, 0.26, 0.2, 0.43, 0.64, 0.62, 0.61, 0.59, 0.61, 0.6, 0.56, 0.62, 0.95, 0.64, 0.66, 0.6, 0.58, 0.6, 0.47, 0.5, 0.17, 0.03, 0.02, 0.01, 0.01, 0.01, 0.01, 0.26, 0.84, 0.63, 0.57, 0.53, 0.47, 0.53, 0.48, 0.42, 0.22, 0.03, 0.01, 0.01, 0.4, 0.61, 0.54, 0.71, 0.72, 0.54, 0.27, 0.16, 0.13, 0.34, 0.09, 0.03, 0.2, 0.53, 0.57, 0.51, 0.48, 0.33, 0.07, 0.02, 0.45, 0.71, 0.56, 0.58, 0.48, 0.33, 0.09, 0.03, 0.02, 0.62, 0.59, 0.57, 0.56, 0.54, 0.54, 0.53, 0.52, 0.73, 0.57, 0.59, 0.6, 0.58, 0.56, 0.55, 0.52, 0.25, 0.04, 0.01, 0.01, 0.01, 0.01, 0.0, 0.0, 0.91, 0.71, 0.59, 0.58, 0.63, 0.58, 0.54, 0.52, 0.22, 0.04, 0.02, 0.01, 0.01, 0.61, 0.57, 0.52, 0.68, 0.88, 0.33, 0.2, 0.1, 0.32, 0.14, 0.04, 0.02, 0.48, 0.54, 0.52, 0.51, 0.44, 0.21, 0.14, 0.1, 0.77, 0.67, 0.64, 0.59, 0.64, 0.5, 0.19, 0.12, 0.44, 0.5, 0.49, 0.45, 0.47, 0.47, 0.45, 0.45, 0.77, 0.66, 0.42, 0.51, 0.43, 0.37, 0.46, 0.35, 0.38, 0.26, 0.06, 0.03, 0.02, 0.01, 0.01, 0.01, 0.3, 0.88, 0.71, 0.64, 0.61, 0.57, 0.58, 0.54, 0.56, 0.41, 0.08, 0.02, 0.01, 0.36, 0.51, 0.4, 0.46, 0.87, 0.44, 0.25];
+      const tl = gsap.timeline({ paused: true });
+
+      // Persistent ambient background drift.
+      tl.fromTo("#bg-glow-a", { scale: 0.96, x: 0, y: 0 }, { scale: 1.06, x: -30, y: 24, duration: 5.75, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+      tl.fromTo("#bg-glow-b", { scale: 1.02, x: 0, y: 0 }, { scale: 1.1, x: 18, y: -20, duration: 7, ease: "sine.inOut", repeat: 2, yoyo: true }, 0);
+
+      // Audio-reactive orb and cat halo (subtle RMS breathing, no waveform graphics).
+      const audioProxy = { v: 0 };
+      tl.to(audioProxy, {
+        v: 1,
+        duration: 23,
+        ease: "none",
+        onUpdate: () => {
+          const t = Math.max(0, Math.min(22.99, tl.time()));
+          const idx = Math.min(AUDIO_RMS.length - 1, Math.floor(t * 30));
+          const rms = AUDIO_RMS[idx] || 0.5;
+          const breath = document.getElementById("orb-breath");
+          const halo = document.getElementById("cat-halo");
+          const outro = document.getElementById("outro-halo");
+          if (breath) breath.style.opacity = String(0.32 + rms * 0.46);
+          if (halo) halo.style.opacity = String(0.22 + rms * 0.38);
+          if (outro) outro.style.opacity = String(0.28 + rms * 0.42);
+        }
+      }, 0);
+
+      // ---------- Scene 1: Hey Jarvis (0 - 3.3s) ----------
+      tl.fromTo("#s1-term", { y: 60, opacity: 0, scale: 0.98 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" }, 0.12);
+      tl.to("#s1-type .type-char", { opacity: 1, duration: 0.01, stagger: 0.105, ease: "none" }, 0.38);
+      tl.fromTo("#s1-cursor", { opacity: 0, scaleY: 0.6 }, { opacity: 1, scaleY: 1, duration: 0.15, ease: "power2.out" }, 0.2);
+      tl.to("#s1-cursor", { opacity: 0.15, duration: 0.22, ease: "steps(1)", repeat: 9, yoyo: true }, 0.7);
+      tl.fromTo("#s1-orb-ring-b", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.3);
+      tl.fromTo("#s1-orb-ring-a", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.65, ease: "power3.out" }, 0.38);
+      tl.fromTo("#s1-orb", { scale: 0.1, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.62, ease: "back.out(1.8)" }, 1.46);
+      tl.fromTo("#s1-cat", { y: 170, scale: 0.72, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.62, ease: "back.out(1.5)" }, 1.62);
+      tl.fromTo("#orb-breath", { opacity: 0.2 }, { opacity: 0.6, duration: 0.6, ease: "power2.out" }, 1.46);
+      tl.fromTo("#cat-halo", { opacity: 0 }, { opacity: 0.42, duration: 0.6, ease: "power2.out" }, 1.62);
+      tl.fromTo("#s1-readout", { x: 30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.85);
+      tl.fromTo("#s1-bottom-label", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.95);
+      tl.fromTo("#s1-bars .bar", { scaleY: 0.15 }, { scaleY: 1, duration: 0.42, ease: "power2.out", stagger: 0.045, repeat: 4, yoyo: true }, 0.95);
+      tl.to("#s1-cat", { y: -12, duration: 0.52, ease: "sine.inOut", repeat: 1, yoyo: true }, 2.14);
+
+      // ---------- Scene 2: Sees. Speaks. Acts. (3.3 - 7.3s) ----------
+      tl.fromTo("#s2-label", { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 3.45);
+      tl.fromTo("#s2-sees", { y: 52, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power4.out" }, 3.56);
+      tl.fromTo("#s2-speaks", { y: 52, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power4.out" }, 4.3);
+      tl.fromTo("#s2-acts", { y: 52, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power4.out" }, 5.04);
+      tl.fromTo("#s2-sub", { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 5.3);
+      tl.fromTo("#s2-subline", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 4.15);
+      tl.fromTo("#s2-shot-wrap", { x: 100, opacity: 0, rotation: 1.4 }, { x: 0, opacity: 1, rotation: 0, duration: 0.7, ease: "power3.out" }, 3.5);
+      tl.fromTo("#s2-shot-tag", { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 4.05);
+      tl.fromTo("#s2-bracket", { opacity: 0, scale: 0.86, x: -55, y: 42 }, { opacity: 1, scale: 1, x: 0, y: 0, duration: 0.5, ease: "power3.out" }, 4.4);
+      tl.fromTo("#s2-callout", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 5.65);
+      tl.to("#s2-shot", { scale: 1.035, duration: 3.2, ease: "sine.inOut" }, 3.7);
+
+      // ---------- Scene 3: Autofill (7.3 - 11.7s) ----------
+      tl.fromTo("#s3-title", { y: -34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power4.out" }, 7.4);
+      tl.fromTo("#s3-sub", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 7.68);
+      tl.fromTo("#s3-fixture-tag", { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }, 7.85);
+      tl.fromTo("#s3-frame", { y: 110, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.62, ease: "power3.out" }, 7.62);
+      // Field highlights visit one by one, then stay lit.
+      tl.fromTo("#s3-f-name", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.2, ease: "power2.out" }, 7.94);
+      tl.fromTo("#s3-f-email", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.2, ease: "power2.out" }, 8.2);
+      tl.fromTo("#s3-f-phone", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.2, ease: "power2.out" }, 8.46);
+      tl.fromTo("#s3-f-city", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.2, ease: "power2.out" }, 8.72);
+      tl.fromTo("#s3-f-company", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.2, ease: "power2.out" }, 8.98);
+      tl.fromTo("#s3-bubble", { y: 48, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, 9.56);
+      tl.fromTo("#s3-counter", { x: 26, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 8.1);
+      tl.to("#s3-shot", { scale: 1.015, duration: 4.45, ease: "sine.inOut" }, 7.7);
+
+      // ---------- Scene 4: Operates the machine (12.2 - 15.8s) ----------
+      tl.fromTo("#s4-title", { y: -32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power4.out" }, 12.3);
+      tl.fromTo("#s4-cmd", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 12.42);
+      tl.to("#s4-type .type-char", { opacity: 1, duration: 0.01, stagger: 0.026, ease: "none" }, 12.65);
+      tl.fromTo("#s4-tools", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 13.0);
+      // Two windows start overlapped near the center, then snap side by side.
+      tl.fromTo("#s4-term", { x: 430, y: 40, opacity: 0, scale: 0.96 }, { x: 430, y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 12.82);
+      tl.fromTo("#s4-firefox", { x: -430, y: 40, opacity: 0, scale: 0.96 }, { x: -430, y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 12.94);
+      tl.to("#s4-term", { x: 0, duration: 0.42, ease: "power4.out" }, 14.14);
+      tl.to("#s4-firefox", { x: 0, duration: 0.42, ease: "power4.out" }, 14.14);
+      tl.fromTo("#s4-side-tag", { opacity: 0, scale: 0.7, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(1.9)" }, 14.42);
+
+      // ---------- Scene 5: Act. Look. Check. (15.8 - 20.2s) ----------
+      // beat-locked: 15.82s (strong cue)
+      tl.fromTo("#s5-label", { y: -16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 15.88);
+      tl.fromTo("#s5-title", { y: 54, opacity: 0 }, { y: 0, opacity: 1, duration: 0.52, ease: "power4.out" }, 15.9);
+      tl.fromTo("#s5-sub", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 16.2);
+      tl.fromTo("#s5-step", { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.42, ease: "power3.out" }, 16.42);
+      tl.to("#s5-step-1", { opacity: 0, y: -18, duration: 0.25, ease: "power2.in" }, 17.68);
+      tl.fromTo("#s5-step-2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 17.84);
+      tl.fromTo("#s5-log", { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 16.65);
+      tl.fromTo("#s5-ring", { scale: 0.88, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "power3.out" }, 15.98);
+      tl.fromTo("#s5-preview-wrap", { scale: 0.82, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.46, ease: "back.out(1.5)" }, 16.16);
+      tl.fromTo("#s5-preview-b", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, 17.6);
+      tl.fromTo("#s5-scan", { y: 0, opacity: 0 }, { y: 268, opacity: 1, duration: 1.25, ease: "sine.inOut" }, 16.25);
+      tl.to("#s5-scan", { opacity: 0.25, duration: 0.25, ease: "power2.out" }, 17.56);
+      // beat-grid: loop nodes at 16.02s, 16.55s, 17.08s (near beats 16.38, 16.93, 17.47)
+      tl.fromTo("#node-act", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: "back.out(1.8)" }, 16.02);
+      tl.fromTo("#node-look", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: "back.out(1.8)" }, 16.55);
+      tl.fromTo("#node-check", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: "back.out(1.8)" }, 17.08);
+      tl.fromTo("#s5-hud-note", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 17.3);
+
+      // ---------- Scene 6: Outro (20.2 - 23.0s) ----------
+      // beat-locked: 20.19s (strong cue)
+      tl.fromTo("#outro-halo", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 0.6, duration: 0.7, ease: "power3.out" }, 20.22);
+      tl.fromTo("#s6-orb", { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(1.7)" }, 20.3);
+      tl.fromTo("#s6-cat", { y: 60, scale: 0.78, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.58, ease: "back.out(1.5)" }, 20.28);
+      tl.fromTo("#s6-name", { y: 68, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: "power4.out" }, 20.25);
+      tl.fromTo("#s6-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 20.62);
+      tl.fromTo("#s6-line", { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 20.76);
+      tl.fromTo("#s6-wake", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 20.82);
+      tl.fromTo("#s6-foot", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 21.05);
+
+      window.__timelines["jarvis-brag"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

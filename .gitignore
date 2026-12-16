@@ -1,0 +1,27 @@
+# Python caches and virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local secrets and machine config. Never commit real keys or certificates.
+.env
+.env.*
+!.env.example
+companion/.env
+companion/certs/
+*.pem
+*.key
+*.p12
+
+# Runtime state and generated output
+companion/state/
+companion/tts.mp3
+qa/.tmp/
+qa-output/
+flash/
+brag-output/composition/.hyperframes/
+brag-output/composition/snapshots/
+
+# OS and editor files
+.DS_Store
+Thumbs.db

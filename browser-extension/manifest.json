@@ -1,0 +1,48 @@
+{
+  "manifest_version": 2,
+  "name": "Jarvis Bandit",
+  "version": "1.0.0",
+  "description": "Warns before stashing idle browser tabs, then keeps them recoverable for 15 days.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "notifications",
+    "alarms"
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": true
+  },
+  "browser_action": {
+    "default_title": "Jarvis Bandit",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icon-48.png",
+      "96": "icon-96.png"
+    }
+  },
+  "icons": {
+    "48": "icon-48.png",
+    "96": "icon-96.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "jarvis-bandit@local",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jarvis Bandit</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <img src="icon-48.png" alt="" class="cat-icon">
+    <div>
+      <h1>Jarvis Bandit</h1>
+      <p id="subtitle">Watching for forgotten tabs.</p>
+    </div>
+  </header>
+
+  <section id="pending-section" class="card hidden">
+    <div class="section-head">
+      <h2>On the heist list</h2>
+      <span id="countdown" class="pill"></span>
+    </div>
+    <p class="muted">These tabs were idle. They will be stashed when the countdown ends unless you keep them.</p>
+    <div id="pending-list" class="list"></div>
+    <div class="actions">
+      <button id="keep" class="button ghost">Keep all</button>
+      <button id="stash" class="button danger">Stash now</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Stash</h2>
+      <span id="stash-count" class="pill quiet">0</span>
+    </div>
+    <p class="muted">Stashed tabs stay here for 15 days. Restore one and it comes back in this browser.</p>
+    <div id="stash-list" class="list"></div>
+    <p id="empty" class="empty">Nothing stashed yet.</p>
+  </section>
+
+  <footer>
+    <button id="options" class="link-button" type="button">Settings</button>
+    <span id="status" class="status" role="status"></span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

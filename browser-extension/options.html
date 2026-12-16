@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jarvis Bandit settings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="options-page">
+  <header class="hero">
+    <img src="icon-48.png" alt="" class="cat-icon">
+    <div>
+      <h1>Jarvis Bandit</h1>
+      <p id="subtitle">Tab-level cleanup, separate from Jarvis's desktop watcher.</p>
+    </div>
+  </header>
+
+  <form id="settings" class="card settings-form">
+    <label class="check-row">
+      <input type="checkbox" id="enabled">
+      <span>Watch my tabs</span>
+    </label>
+
+    <label>
+      <span>Stash after an idle tab has been untouched for</span>
+      <input type="number" id="idleMinutes" min="5" max="720" step="5">
+      <small>minutes (5–720)</small>
+    </label>
+
+    <label>
+      <span>Warn me before stashing for</span>
+      <input type="number" id="graceMinutes" min="1" max="30" step="1">
+      <small>minutes (1–30)</small>
+    </label>
+
+    <label>
+      <span>Only start when at least</span>
+      <input type="number" id="minIdleTabs" min="1" max="20" step="1">
+      <small>idle tabs exist</small>
+    </label>
+
+    <label>
+      <span>Keep stashed tabs restorable for</span>
+      <input type="number" id="stashDays" min="1" max="60" step="1">
+      <small>days (1–60)</small>
+    </label>
+
+    <div class="actions">
+      <button class="button" type="submit">Save settings</button>
+      <span id="status" class="status" role="status"></span>
+    </div>
+  </form>
+
+  <script src="options.js"></script>
+</body>
+</html>

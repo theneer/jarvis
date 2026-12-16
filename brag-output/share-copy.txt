@@ -1,0 +1,1 @@
+Hey Jarvis. It sees your screen, answers out loud, fills forms from your profile, and arranges real windows side by side. Now it runs an act → look → check loop with a fresh screenshot every step.
